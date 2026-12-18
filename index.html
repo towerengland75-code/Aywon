@@ -17,6 +17,8 @@
   #clearBtn{background:#3a3f4b}
   #status{font-size:15px;min-height:22px;margin:6px}
   #controls{display:none}
+  #smoothRow{font-size:14px;color:#9aa4b2;margin:6px 20px}
+  #smooth{width:60%;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -34,6 +36,10 @@
   <div id="controls">
     <button id="recBtn">Start trail</button>
     <button id="clearBtn">Clear</button>
+    <div id="smoothRow">
+      Smoothness: <input id="smooth" type="range" min="1" max="9" value="6">
+      <span id="smoothVal">6</span>
+    </div>
   </div>
 
 <script type="module">
@@ -47,11 +53,16 @@ const startBtn = document.getElementById("startBtn");
 const recBtn = document.getElementById("recBtn");
 const clearBtn = document.getElementById("clearBtn");
 const controls = document.getElementById("controls");
+const smoothSlider = document.getElementById("smooth");
+const smoothVal = document.getElementById("smoothVal");
 
 let landmarker = null;
 let lastTime = -1;
 let recording = false;
-let trail = [];   // list of points {x, y, t}; null means "hand was lost, break the line"
+let trail = [];      // points {x, y, t}; null = break in the line
+let smoothed = null; // the smoothed fingertip position
+
+smoothSlider.addEventListener("input", () => { smoothVal.textContent = smoothSlider.value; });
 
 function setStatus(t){ statusEl.textContent = t; }
 
@@ -81,20 +92,35 @@ async function startCamera(){
   canvas.height = video.videoHeight;
 }
 
+// Draws each stroke as a smooth curve
 function drawTrail(){
   const w = canvas.width, h = canvas.height;
   ctx.strokeStyle = "#ffb020";
   ctx.lineWidth = 6;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.beginPath();
-  let penDown = false;
+
+  let stroke = [];
+  const flush = () => {
+    if (stroke.length >= 2) {
+      ctx.beginPath();
+      ctx.moveTo(stroke[0].x * w, stroke[0].y * h);
+      for (let i = 1; i < stroke.length - 1; i++) {
+        const mx = (stroke[i].x + stroke[i + 1].x) / 2;
+        const my = (stroke[i].y + stroke[i + 1].y) / 2;
+        ctx.quadraticCurveTo(stroke[i].x * w, stroke[i].y * h, mx * w, my * h);
+      }
+      const last = stroke[stroke.length - 1];
+      ctx.lineTo(last.x * w, last.y * h);
+      ctx.stroke();
+    }
+    stroke = [];
+  };
   for (const p of trail) {
-    if (p === null) { penDown = false; continue; }
-    if (!penDown) { ctx.moveTo(p.x * w, p.y * h); penDown = true; }
-    else { ctx.lineTo(p.x * w, p.y * h); }
+    if (p === null) flush();
+    else stroke.push(p);
   }
-  ctx.stroke();
+  flush();
 }
 
 function draw(result){
@@ -102,6 +128,7 @@ function draw(result){
   const w = canvas.width, h = canvas.height;
 
   if (!result.landmarks || result.landmarks.length === 0) {
+    smoothed = null;
     if (recording && trail.length && trail[trail.length - 1] !== null) trail.push(null);
     drawTrail();
     setStatus(recording ? "Recording... but no hand detected" : "No hand detected");
@@ -111,8 +138,21 @@ function draw(result){
   const pts = result.landmarks[0];
   const tip = pts[8]; // index fingertip
 
+  // Smoothing: slider 1 = barely smooth, 9 = very smooth
+  const level = Number(smoothSlider.value);
+  const alpha = 1 - level * 0.1; // level 6 -> 0.4
+  if (!smoothed) {
+    smoothed = { x: tip.x, y: tip.y };
+  } else {
+    smoothed.x += (tip.x - smoothed.x) * alpha;
+    smoothed.y += (tip.y - smoothed.y) * alpha;
+  }
+
   if (recording) {
-    trail.push({ x: tip.x, y: tip.y, t: performance.now() });
+    const prev = trail.length ? trail[trail.length - 1] : null;
+    // Ignore tiny movements (shaking while holding still)
+    const moved = !prev || Math.hypot(smoothed.x - prev.x, smoothed.y - prev.y) > 0.003;
+    if (moved) trail.push({ x: smoothed.x, y: smoothed.y, t: performance.now() });
   }
 
   drawTrail();
@@ -134,7 +174,7 @@ function draw(result){
   }
   ctx.fillStyle = "#3dff8b";
   ctx.beginPath();
-  ctx.arc(tip.x * w, tip.y * h, 9, 0, Math.PI * 2);
+  ctx.arc(smoothed.x * w, smoothed.y * h, 9, 0, Math.PI * 2);
   ctx.fill();
 
   const count = trail.filter(p => p !== null).length;
