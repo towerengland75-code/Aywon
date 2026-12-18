@@ -3,421 +3,529 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07080c">
-<title>AYWON</title>
+<meta name="theme-color" content="#05060a">
+<title>AYWON Solution</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#07080c; --card:rgba(255,255,255,.05); --line:rgba(255,255,255,.09);
-    --text:#f3f5f9; --muted:#8b93a3; --a:#7c5cff; --b:#00d4ff; --hot:#ff4d6d; --ok:#2dffb3;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;
-    background:radial-gradient(900px 500px at 15% -10%,rgba(124,92,255,.28),transparent 60%),
-               radial-gradient(800px 500px at 100% 10%,rgba(0,212,255,.18),transparent 60%),var(--bg);
-    padding:0 14px 40px}
-  header{padding:22px 0 6px}
-  .logo{font-size:30px;font-weight:800;letter-spacing:10px;margin:0 0 0 10px;
-    background:linear-gradient(90deg,var(--b),var(--a),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .tag{display:inline-block;margin-top:8px;padding:4px 12px;font-size:10px;letter-spacing:2px;color:var(--b);
-    border:1px solid rgba(0,212,255,.4);border-radius:99px;background:rgba(0,212,255,.08)}
-  .warn{max-width:440px;margin:10px auto 0;font-size:11.5px;line-height:1.45;color:#b7a16b}
-  #stage{position:relative;width:100%;max-width:460px;aspect-ratio:3/4;margin:16px auto 10px;background:#000;border-radius:26px;overflow:hidden;
-    border:1px solid var(--line);box-shadow:0 0 0 1px rgba(124,92,255,.15),0 20px 60px rgba(124,92,255,.25)}
-  video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  #live{position:absolute;top:12px;left:12px;z-index:6;display:flex;align-items:center;gap:7px;padding:6px 12px;font-size:11px;letter-spacing:1.5px;
-    border-radius:99px;background:rgba(0,0,0,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}
-  #dot{width:8px;height:8px;border-radius:50%;background:#555}
-  #dot.on{background:var(--hot);box-shadow:0 0 10px var(--hot);animation:pulse 1s infinite}
-  @keyframes pulse{50%{opacity:.35}}
-  #caption{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;padding:14px 14px 12px;border-radius:20px;
-    background:rgba(10,12,18,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line)}
-  #capMain{font-size:30px;font-weight:800;letter-spacing:3px;min-height:38px;line-height:38px;word-break:break-word}
-  #capSmall{font-size:12px;color:var(--muted);margin-top:2px}
-  #bar{height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:9px;overflow:hidden}
-  #barFill{height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--b),var(--ok));transition:width .35s}
-  #status{font-size:13px;color:var(--muted);min-height:20px;margin:4px 0 10px}
-  .btn{border:0;color:#fff;font-size:15px;font-weight:600;padding:13px 22px;border-radius:16px;margin:4px;
-    background:var(--card);border:1px solid var(--line)}
-  .btn:active{transform:scale(.97)}
-  .btn:disabled{opacity:.5}
-  #startBtn{background:linear-gradient(135deg,var(--a),var(--b));border:0;font-size:17px;padding:16px 40px;border-radius:99px;
-    box-shadow:0 10px 30px rgba(124,92,255,.45)}
-  #controls{display:none;max-width:460px;margin:0 auto}
-  .seg{display:flex;padding:4px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin:0 0 12px}
-  .seg button{flex:1;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:11px 4px;border-radius:12px}
-  .seg button.active{color:#fff;background:linear-gradient(135deg,rgba(124,92,255,.9),rgba(0,212,255,.7));box-shadow:0 4px 16px rgba(124,92,255,.35)}
-  #chips{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 0 14px}
-  .chip{position:relative;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;font-weight:700;
-    padding:10px 0;border-radius:12px}
-  .chip.sel{border-color:var(--b);background:rgba(0,212,255,.14);box-shadow:0 0 14px rgba(0,212,255,.35)}
-  .chip i{position:absolute;top:-5px;right:-3px;min-width:17px;height:17px;line-height:17px;font-style:normal;font-size:10px;font-weight:700;
-    border-radius:9px;background:var(--hot);color:#fff;padding:0 4px}
-  .chip i.ok{background:var(--ok);color:#04130d}
-  #recBtn{display:block;width:100%;border:0;border-radius:20px;padding:18px;font-size:18px;font-weight:700;color:#fff;margin:0 0 6px;
-    background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 12px 34px rgba(124,92,255,.45)}
-  #recBtn.on{background:linear-gradient(135deg,var(--hot),#ff8a4d);box-shadow:0 12px 34px rgba(255,77,109,.5)}
-  #recBtn:active{transform:scale(.98)}
-  #counts{font-size:12px;color:var(--muted);margin:10px 8px 4px;line-height:1.5}
-  .small{font-size:13px;padding:10px 16px;color:var(--muted)}
+:root{--bg:#07080c;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.09);--text:#f3f5f9;--muted:#8b93a3;--a:#7c5cff;--b:#00d4ff;--hot:#ff4d6d;--ok:#2dffb3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,Roboto,sans-serif;text-align:center;padding:0 14px 40px;
+background:radial-gradient(900px 500px at 15% -10%,rgba(124,92,255,.28),transparent 60%),radial-gradient(800px 500px at 100% 10%,rgba(0,212,255,.18),transparent 60%),var(--bg)}
+
+/* ===== INTRO ===== */
+#intro{position:fixed;inset:0;z-index:100;background:#030409;overflow:hidden;transition:opacity 1s}
+#intro.out{opacity:0;pointer-events:none}
+#fx{position:absolute;inset:0;width:100%;height:100%}
+#gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Cinzel,serif;letter-spacing:10px;font-size:15px;color:#cfd6e6;z-index:5}
+#gate b{width:64px;height:64px;border-radius:50%;border:1px solid rgba(0,212,255,.6);margin-bottom:26px;box-shadow:0 0 30px rgba(0,212,255,.5),inset 0 0 20px rgba(124,92,255,.5);animation:breathe 2s infinite}
+#gate small{margin-top:12px;font-size:10px;letter-spacing:4px;color:#5d6575}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.6}}
+#intro.go #gate{opacity:0;pointer-events:none;transition:opacity .5s}
+#show{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:4}
+#show>*{opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:6;pointer-events:none}
+#ring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid var(--b);box-shadow:0 0 40px var(--b),inset 0 0 40px var(--a);opacity:0;z-index:3}
+#brand{font-family:Cinzel,serif;font-weight:700;font-size:clamp(44px,15vw,86px);padding-left:.2em;
+background:linear-gradient(100deg,#6b7488 20%,#fff 45%,var(--b) 50%,#fff 55%,#6b7488 80%);background-size:250% 100%;
+-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(124,92,255,.8))}
+#ln{height:1px;width:0;margin:18px 0 14px;background:linear-gradient(90deg,transparent,var(--b),var(--a),transparent);box-shadow:0 0 14px var(--b);opacity:1!important}
+#sol{font-family:Cinzel,serif;font-weight:500;font-size:clamp(13px,4vw,18px);color:#cfd6e6}
+#by{font-family:Cinzel,serif;font-size:11px;letter-spacing:8px;color:#6b7488;margin:30px 0 4px}
+#nm{font-family:"Great Vibes",cursive;font-size:clamp(40px,13vw,70px);white-space:nowrap;padding:4px 14px;
+background:linear-gradient(90deg,var(--b),#fff,var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(0,212,255,.6))}
+#intro.go #flash{animation:flash .9s 2.2s ease-out}
+#intro.go #ring{animation:ring 1.6s 2.2s ease-out}
+#intro.go #brand{animation:brand 1.6s 2.2s cubic-bezier(.2,.8,.2,1) forwards,shine 2.4s 3.4s ease-in-out forwards}
+#intro.go #ln{animation:ln 1.2s 3.2s cubic-bezier(.3,.8,.2,1) forwards}
+#intro.go #sol{animation:sol 1.4s 3.5s ease-out forwards}
+#intro.go #by{animation:fade 1s 4.2s forwards}
+#intro.go #nm{animation:fade .3s 4.5s forwards,write 2.2s 4.5s cubic-bezier(.4,.1,.3,1) forwards}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+@keyframes ring{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(9)}}
+@keyframes brand{0%{opacity:0;letter-spacing:.9em;filter:blur(24px)}100%{opacity:1;letter-spacing:.22em;filter:blur(0) drop-shadow(0 0 24px rgba(124,92,255,.8))}}
+@keyframes shine{0%{background-position:100% 0}100%{background-position:0 0}}
+@keyframes ln{to{width:min(260px,60vw)}}
+@keyframes sol{0%{opacity:0;letter-spacing:.2em}100%{opacity:1;letter-spacing:.7em}}
+@keyframes fade{to{opacity:1}}
+@keyframes write{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+
+/* ===== APP ===== */
+header{padding:22px 0 6px}
+.logo{font-size:30px;font-weight:800;letter-spacing:10px;margin:0 0 0 10px;background:linear-gradient(90deg,var(--b),var(--a),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+.by{font-size:11px;letter-spacing:3px;color:var(--muted);margin-top:4px}
+.tag{display:inline-block;margin-top:8px;padding:4px 12px;font-size:10px;letter-spacing:2px;color:var(--b);border:1px solid rgba(0,212,255,.4);border-radius:99px;background:rgba(0,212,255,.08)}
+.warn{max-width:440px;margin:10px auto 0;font-size:11.5px;line-height:1.45;color:#b7a16b}
+#stage{position:relative;width:100%;max-width:460px;aspect-ratio:3/4;margin:16px auto 10px;background:#000;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(124,92,255,.25)}
+video,#cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#live{position:absolute;top:12px;left:12px;z-index:6;display:flex;align-items:center;gap:7px;padding:6px 12px;font-size:11px;letter-spacing:1.5px;border-radius:99px;background:rgba(0,0,0,.5);border:1px solid var(--line)}
+#dot{width:8px;height:8px;border-radius:50%;background:#555}
+#dot.on{background:var(--hot);box-shadow:0 0 10px var(--hot);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+#hint{position:absolute;top:48px;left:12px;right:12px;z-index:6;font-size:12px;padding:8px 12px;border-radius:12px;background:rgba(124,92,255,.75);display:none}
+#caption{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;padding:14px;border-radius:20px;background:rgba(10,12,18,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);pointer-events:none}
+#capMain{font-size:30px;font-weight:800;letter-spacing:3px;min-height:38px;line-height:38px;word-break:break-word}
+#capSmall{font-size:12px;color:var(--muted)}
+#bar{height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:9px;overflow:hidden}
+#barFill{height:100%;width:0;background:linear-gradient(90deg,var(--b),var(--ok));transition:width .35s}
+#status{font-size:13px;color:var(--muted);min-height:20px;margin:4px 0 10px}
+.btn{color:#fff;font-size:15px;font-weight:600;padding:13px 22px;border-radius:16px;margin:4px;background:var(--card);border:1px solid var(--line)}
+.btn.on{background:rgba(45,255,179,.18);border-color:var(--ok);color:var(--ok)}
+.small{font-size:13px;padding:10px 14px;color:var(--muted)}
+#startBtn{background:linear-gradient(135deg,var(--a),var(--b));border:0;font-size:17px;padding:16px 40px;border-radius:99px;box-shadow:0 10px 30px rgba(124,92,255,.45)}
+#controls{display:none;max-width:460px;margin:0 auto}
+.seg{display:flex;padding:4px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin:0 0 10px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:11px 4px;border-radius:12px}
+.seg button.active{color:#fff;background:linear-gradient(135deg,rgba(124,92,255,.9),rgba(0,212,255,.7))}
+#chips{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 0 14px}
+.chip{position:relative;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;font-weight:700;padding:10px 0;border-radius:12px}
+.chip.sel{border-color:var(--b);background:rgba(0,212,255,.14);box-shadow:0 0 14px rgba(0,212,255,.35)}
+.chip i{position:absolute;top:-5px;right:-3px;min-width:17px;height:17px;line-height:17px;font-style:normal;font-size:10px;border-radius:9px;background:var(--hot);padding:0 4px}
+.chip i.ok{background:var(--ok);color:#04130d}
+#recBtn{display:block;width:100%;border:0;border-radius:20px;padding:18px;font-size:18px;font-weight:700;color:#fff;margin:0 0 6px;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 12px 34px rgba(124,92,255,.45)}
+#recBtn.on{background:linear-gradient(135deg,var(--hot),#ff8a4d)}
+#counts{font-size:12px;color:var(--muted);margin:10px 8px 4px;line-height:1.5}
 </style>
 </head>
 <body>
-  <header>
-    <h1 class="logo">AYWON</h1>
-    <div class="tag">EXPERIMENTAL</div>
-    <div class="warn">Hand-motion analysis experiment. It cannot reliably decode arbitrary handwriting without suitable training data.</div>
-  </header>
 
-  <div id="stage">
-    <video id="video" playsinline muted></video>
-    <canvas id="canvas"></canvas>
-    <div id="live"><span id="dot"></span><span id="liveTxt">STANDBY</span></div>
-    <div id="caption">
-      <div id="capMain">Waiting...</div>
-      <div id="capSmall">Prediction subtitle</div>
-      <div id="bar"><div id="barFill"></div></div>
-    </div>
+<div id="intro">
+  <canvas id="fx"></canvas>
+  <div id="gate"><b></b>TAP TO ENTER<small>SOUND ON</small></div>
+  <div id="show">
+    <div id="brand">AYWON</div>
+    <div id="ln"></div>
+    <div id="sol">SOLUTION</div>
+    <div id="by">BY</div>
+    <div id="nm">Aayush Rangotha</div>
   </div>
+  <div id="ring"></div>
+  <div id="flash"></div>
+</div>
 
-  <div id="status">Tap Start camera</div>
-  <button id="startBtn" class="btn">Start camera</button>
+<header>
+  <h1 class="logo">AYWON</h1>
+  <div class="by">SOLUTION BY AAYUSH RANGOTHA</div>
+  <div class="tag">EXPERIMENTAL</div>
+  <div class="warn">Hand-motion analysis experiment. It cannot reliably decode arbitrary handwriting without suitable training data.</div>
+</header>
 
-  <div id="controls">
-    <div class="seg" id="seg">
-      <button data-mode="collect" class="active">Collect</button>
-      <button data-mode="letter">Letter</button>
-      <button data-mode="word">Word</button>
-    </div>
+<div id="stage">
+  <video id="video" playsinline muted></video>
+  <canvas id="cv"></canvas>
+  <div id="live"><span id="dot"></span><span id="liveTxt">STANDBY</span></div>
+  <div id="hint"></div>
+  <div id="caption"><div id="capMain">Waiting...</div><div id="capSmall">Prediction subtitle</div><div id="bar"><div id="barFill"></div></div></div>
+</div>
 
-    <div id="chips"></div>
+<div id="status">Tap Start camera</div>
+<button id="startBtn" class="btn">Start camera</button>
 
-    <button id="recBtn">Start writing</button>
-    <div>
-      <button id="clearBtn" class="btn small">Clear trail</button>
-    </div>
-
-    <div id="wordRow" style="display:none">
-      <button id="backBtn" class="btn small">Backspace</button>
-      <button id="spaceBtn" class="btn small">Space</button>
-      <button id="newWordBtn" class="btn small">New word</button>
-    </div>
-
-    <div id="counts"></div>
-    <button id="wipeBtn" class="btn small">Delete all saved examples</button>
+<div id="controls">
+  <div class="seg" id="trackSeg"><button data-track="dot" class="active">Pen dot</button><button data-track="hand">Hand</button></div>
+  <div class="seg" id="seg"><button data-mode="collect" class="active">Collect</button><button data-mode="letter">Letter</button><button data-mode="word">Word</button></div>
+  <div id="chips"></div>
+  <button id="recBtn">Start writing</button>
+  <div>
+    <button id="autoBtn" class="btn small">Auto: OFF</button>
+    <button id="clearBtn" class="btn small">Clear trail</button>
+    <button id="undoBtn" class="btn small">Undo last example</button>
   </div>
+  <div id="wordRow" style="display:none">
+    <button id="backBtn" class="btn small">Backspace</button>
+    <button id="spaceBtn" class="btn small">Space</button>
+    <button id="newWordBtn" class="btn small">New word</button>
+  </div>
+  <div id="counts"></div>
+  <div>
+    <button id="exportBtn" class="btn small">Export</button>
+    <button id="importBtn" class="btn small">Import</button>
+    <button id="wipeBtn" class="btn small">Delete all examples</button>
+  </div>
+</div>
 
+<!-- ===== INTRO SCRIPT (animation + synthesized sound, no files) ===== -->
+<script>
+(function(){
+  const intro=document.getElementById("intro"), fx=document.getElementById("fx"), c=fx.getContext("2d");
+  let W,H,P=[],started=false,t0=0,closed=false,ac=null,master=null;
+  function size(){W=fx.width=innerWidth;H=fx.height=innerHeight}
+  size(); addEventListener("resize",size);
+  for(let i=0;i<90;i++)P.push({x:Math.random(),y:Math.random(),s:Math.random()*1.8+.4,v:Math.random()*.04+.01,h:Math.random()<.5?190:260});
+  function draw(){
+    if(closed)return;
+    c.clearRect(0,0,W,H);
+    const t=started?(performance.now()-t0)/1000:0;
+    const boost=started&&t<2.2?1+t*5:1;
+    for(const p of P){
+      p.y-=p.v*.016*boost; if(p.y<0){p.y=1;p.x=Math.random()}
+      c.beginPath(); c.fillStyle="hsla("+p.h+",100%,70%,.7)"; c.shadowColor="hsl("+p.h+",100%,60%)"; c.shadowBlur=10;
+      c.arc(p.x*W,p.y*H,p.s,0,7); c.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  function sound(){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext; ac=new AC(); ac.resume();
+      master=ac.createGain(); master.gain.value=.85; master.connect(ac.destination);
+      const dl=ac.createDelay(); dl.delayTime.value=.27;
+      const fb=ac.createGain(); fb.gain.value=.4; dl.connect(fb); fb.connect(dl);
+      const wet=ac.createGain(); wet.gain.value=.5; dl.connect(wet); wet.connect(master);
+      const t=ac.currentTime;
+      // riser
+      const o=ac.createOscillator(); o.type="sawtooth";
+      const f=ac.createBiquadFilter(); f.type="lowpass"; const g=ac.createGain();
+      o.frequency.setValueAtTime(55,t); o.frequency.exponentialRampToValueAtTime(440,t+2.2);
+      f.frequency.setValueAtTime(200,t); f.frequency.exponentialRampToValueAtTime(5000,t+2.2);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.22,t+2.1); g.gain.exponentialRampToValueAtTime(.0001,t+2.25);
+      o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t+2.3);
+      // deep impact
+      const k=ac.createOscillator(); k.type="sine"; const kg=ac.createGain();
+      k.frequency.setValueAtTime(140,t+2.2); k.frequency.exponentialRampToValueAtTime(35,t+3.3);
+      kg.gain.setValueAtTime(.95,t+2.2); kg.gain.exponentialRampToValueAtTime(.0001,t+3.5);
+      k.connect(kg); kg.connect(master); k.start(t+2.2); k.stop(t+3.6);
+      // noise burst
+      const len=ac.sampleRate*1.2, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+      for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+      const n=ac.createBufferSource(); n.buffer=buf;
+      const nf=ac.createBiquadFilter(); nf.type="highpass"; nf.frequency.value=1500;
+      const ng=ac.createGain(); ng.gain.value=.5;
+      n.connect(nf); nf.connect(ng); ng.connect(master); n.start(t+2.2);
+      // soft pad under the name
+      [220,277.18,329.63].forEach(fr=>{
+        const p=ac.createOscillator(); p.type="triangle"; p.frequency.value=fr;
+        const pg=ac.createGain(); pg.gain.setValueAtTime(.0001,t+3.2);
+        pg.gain.exponentialRampToValueAtTime(.07,t+4.6); pg.gain.exponentialRampToValueAtTime(.0001,t+8);
+        p.connect(pg); pg.connect(master); p.start(t+3.2); p.stop(t+8.1);
+      });
+      // shimmer chimes when the name is written
+      [659.25,783.99,987.77,1318.5,1567.98,1975.5].forEach((fr,i)=>{
+        const s=t+4.5+i*.2, q=ac.createOscillator(); q.type="sine"; q.frequency.value=fr;
+        const qg=ac.createGain(); qg.gain.setValueAtTime(.0001,s);
+        qg.gain.exponentialRampToValueAtTime(.16,s+.02); qg.gain.exponentialRampToValueAtTime(.0001,s+1.6);
+        q.connect(qg); qg.connect(master); qg.connect(dl); q.start(s); q.stop(s+1.7);
+      });
+    }catch(e){}
+  }
+
+  function closeIntro(){
+    if(closed)return; closed=true;
+    if(master&&ac){ try{master.gain.linearRampToValueAtTime(0,ac.currentTime+.6)}catch(e){} }
+    intro.classList.add("out");
+    setTimeout(()=>intro.remove(),1100);
+  }
+  intro.addEventListener("click",()=>{
+    if(!started){ started=true; t0=performance.now(); intro.classList.add("go"); sound(); setTimeout(closeIntro,8200); }
+    else if(performance.now()-t0>1500) closeIntro();
+  });
+})();
+</script>
+
+<!-- ===== APP SCRIPT ===== -->
 <script type="module">
 import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
-const $ = id => document.getElementById(id);
-const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
-const statusEl = $("status");
-const startBtn = $("startBtn"), recBtn = $("recBtn"), clearBtn = $("clearBtn"), wipeBtn = $("wipeBtn");
-const controls = $("controls"), countsEl = $("counts"), chipsEl = $("chips"), wordRow = $("wordRow");
+const $=id=>document.getElementById(id);
+const video=$("video"), canvas=$("cv"), ctx=canvas.getContext("2d");
+const small=document.createElement("canvas"), sctx=small.getContext("2d",{willReadFrequently:true});
+const statusEl=$("status"), hintEl=$("hint"), stage=$("stage");
+const recBtn=$("recBtn"), wipeBtn=$("wipeBtn"), autoBtn=$("autoBtn"), chipsEl=$("chips");
 
-const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-const N_POINTS = 48;
-const MIN_SAMPLES = 5;
-const MAX_DISTANCE = 0.22;
-const MIN_CONFIDENCE = 0.55;
+const LETTERS="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const N_POINTS=48, MIN_SAMPLES=5, MAX_DISTANCE=.22, MIN_CONFIDENCE=.55, AUTO_PAUSE_MS=1000, SW=160;
 
-let landmarker = null, lastTime = -1, recording = false;
-let trail = [], smoothed = null;
-let data = {};
-let word = "";
-let mode = "collect";
-let selLetter = "A";
+let landmarker=null, lastTime=-1, recording=false, autoStarted=false, autoOn=false;
+let trail=[], smoothed=null, lastPos=null, lastMove=0, cooldownUntil=0;
+let data={}, word="", mode="collect", track="dot", selLetter="A", lastSaved=null, target=null;
 
-// ---------- UI helpers ----------
-function setStatus(t){ statusEl.textContent = t; }
-function setCaption(main, small, conf){
-  $("capMain").innerHTML = main;
-  $("capSmall").textContent = small || "";
-  $("barFill").style.width = (conf ? Math.round(conf * 100) : 0) + "%";
+const setStatus=t=>statusEl.textContent=t;
+function setCaption(m,s,conf){ $("capMain").innerHTML=m; $("capSmall").textContent=s||""; $("barFill").style.width=(conf?Math.round(conf*100):0)+"%"; }
+function setLive(on,t){ $("dot").classList.toggle("on",on); $("liveTxt").textContent=t; }
+function setHint(t){ hintEl.textContent=t||""; hintEl.style.display=t?"block":"none"; }
+const wd=()=>word===""?"...":word.replace(/ /g,"&nbsp;");
+
+function rgb2hsv(r,g,b){
+  r/=255;g/=255;b/=255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; let h=0;
+  if(d>0){ if(mx===r)h=((g-b)/d)%6; else if(mx===g)h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; if(h<0)h+=360; }
+  return [h, mx===0?0:d/mx, mx];
 }
-function setLive(on, txt){
-  $("dot").classList.toggle("on", on);
-  $("liveTxt").textContent = txt;
-}
+
 function buildChips(){
-  chipsEl.innerHTML = "";
-  for (const l of LETTERS) {
-    const b = document.createElement("button");
-    b.className = "chip" + (l === selLetter ? " sel" : "");
-    b.dataset.l = l;
-    b.innerHTML = l + "<i style='display:none'></i>";
-    b.addEventListener("click", () => { selLetter = l; buildChips(); showCounts(); });
+  chipsEl.innerHTML="";
+  for(const l of LETTERS){
+    const b=document.createElement("button");
+    b.className="chip"+(l===selLetter?" sel":""); b.dataset.l=l;
+    b.innerHTML=l+"<i style='display:none'></i>";
+    b.onclick=()=>{selLetter=l;buildChips()};
     chipsEl.appendChild(b);
   }
   showCounts();
 }
 function showCounts(){
-  for (const b of chipsEl.children) {
-    const n = (data[b.dataset.l] || []).length;
-    const badge = b.querySelector("i");
-    badge.style.display = n ? "block" : "none";
-    badge.textContent = n;
-    badge.classList.toggle("ok", n >= MIN_SAMPLES);
+  for(const b of chipsEl.children){
+    const n=(data[b.dataset.l]||[]).length, i=b.querySelector("i");
+    i.style.display=n?"block":"none"; i.textContent=n; i.classList.toggle("ok",n>=MIN_SAMPLES);
   }
-  const parts = LETTERS.filter(l => data[l] && data[l].length > 0).map(l => l + " " + data[l].length);
-  countsEl.textContent = parts.length
-    ? "Saved: " + parts.join(" | ") + "  (green badge = ready, needs " + MIN_SAMPLES + "+)"
-    : "No examples saved yet";
+  const parts=LETTERS.filter(l=>data[l]&&data[l].length).map(l=>l+" "+data[l].length);
+  $("counts").textContent=parts.length?"Saved: "+parts.join(" | ")+"  (green = ready, needs "+MIN_SAMPLES+"+)":"No examples saved yet";
 }
 
-// ---------- storage ----------
 function loadData(){
-  try { data = JSON.parse(localStorage.getItem("aywon_letters") || "{}"); } catch(e){ data = {}; }
-  for (const l of LETTERS) if (!Array.isArray(data[l])) data[l] = [];
+  try{data=JSON.parse(localStorage.getItem("aywon_letters")||"{}")}catch(e){data={}}
+  for(const l of LETTERS) if(!Array.isArray(data[l])) data[l]=[];
+  try{target=JSON.parse(localStorage.getItem("aywon_color")||"null")}catch(e){target=null}
 }
-function saveData(){
-  try { localStorage.setItem("aywon_letters", JSON.stringify(data)); } catch(e){ setStatus("Could not save: " + e.message); }
-}
+function saveData(){ try{localStorage.setItem("aywon_letters",JSON.stringify(data))}catch(e){setStatus("Could not save: "+e.message)} }
 
 // ---------- shape processing ----------
-function resample(pts, n){
-  let total = 0;
-  for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
-  if (total === 0) return null;
-  const step = total / (n - 1);
-  const out = [pts[0].slice()];
-  let acc = 0, prev = pts[0];
-  for (let i = 1; i < pts.length; i++) {
-    const cur = pts[i];
-    let d = Math.hypot(cur[0]-prev[0], cur[1]-prev[1]);
-    while (acc + d >= step && d > 0) {
-      const t = (step - acc) / d;
-      const nx = prev[0] + t * (cur[0]-prev[0]);
-      const ny = prev[1] + t * (cur[1]-prev[1]);
-      out.push([nx, ny]);
-      prev = [nx, ny];
-      d = Math.hypot(cur[0]-prev[0], cur[1]-prev[1]);
-      acc = 0;
+function resample(pts,n){
+  let total=0;
+  for(let i=1;i<pts.length;i++) total+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  if(total===0) return null;
+  const step=total/(n-1), out=[pts[0].slice()]; let acc=0, prev=pts[0];
+  for(let i=1;i<pts.length;i++){
+    const cur=pts[i]; let d=Math.hypot(cur[0]-prev[0],cur[1]-prev[1]);
+    while(acc+d>=step&&d>0){
+      const t=(step-acc)/d, nx=prev[0]+t*(cur[0]-prev[0]), ny=prev[1]+t*(cur[1]-prev[1]);
+      out.push([nx,ny]); prev=[nx,ny]; d=Math.hypot(cur[0]-prev[0],cur[1]-prev[1]); acc=0;
     }
-    acc += d;
-    prev = cur;
+    acc+=d; prev=cur;
   }
-  while (out.length < n) out.push(pts[pts.length-1].slice());
-  return out.slice(0, n);
+  while(out.length<n) out.push(pts[pts.length-1].slice());
+  return out.slice(0,n);
 }
 function normalize(pts){
-  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
-  for (const p of pts){ minX=Math.min(minX,p[0]); maxX=Math.max(maxX,p[0]); minY=Math.min(minY,p[1]); maxY=Math.max(maxY,p[1]); }
-  const size = Math.max(maxX-minX, maxY-minY);
-  if (size < 0.03) return null;
-  const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
-  return pts.map(p => [(p[0]-cx)/size, (p[1]-cy)/size]);
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;
+  for(const p of pts){a=Math.min(a,p[0]);c=Math.max(c,p[0]);b=Math.min(b,p[1]);d=Math.max(d,p[1])}
+  const size=Math.max(c-a,d-b); if(size<.03) return null;
+  const cx=(a+c)/2, cy=(b+d)/2;
+  return pts.map(p=>[(p[0]-cx)/size,(p[1]-cy)/size]);
 }
 function toFeature(){
-  const flat = trail.filter(p => p !== null).map(p => [p.x, p.y]);
-  if (flat.length < 15) return null;
-  const r = resample(flat, N_POINTS);
-  return r ? normalize(r) : null;
+  const flat=trail.filter(p=>p!==null).map(p=>[p.x,p.y]);
+  if(flat.length<15) return null;
+  const r=resample(flat,N_POINTS); return r?normalize(r):null;
 }
-function distance(a, b){
-  let s = 0;
-  for (let i = 0; i < a.length; i++) s += Math.hypot(a[i][0]-b[i][0], a[i][1]-b[i][1]);
-  return s / a.length;
+function distance(a,b){ let s=0; for(let i=0;i<a.length;i++) s+=Math.hypot(a[i][0]-b[i][0],a[i][1]-b[i][1]); return s/a.length; }
+
+function predict(f){
+  const ready=LETTERS.filter(l=>data[l].length>=MIN_SAMPLES);
+  if(ready.length<2) return {letter:null,conf:0,small:"Record "+MIN_SAMPLES+"+ examples of at least 2 letters first"};
+  const best={}; for(const l of ready) best[l]=Math.min(...data[l].map(s=>distance(f,s)));
+  let sum=0; const sc={};
+  for(const l of ready){ sc[l]=Math.exp(-best[l]/.05); sum+=sc[l]; }
+  let top=ready[0]; for(const l of ready) if(sc[l]>sc[top]) top=l;
+  const conf=sc[top]/sum, pct=Math.round(conf*100);
+  if(best[top]>MAX_DISTANCE||conf<MIN_CONFIDENCE) return {letter:null,conf,small:"Closest: "+top+" ("+pct+"%), too uncertain"};
+  return {letter:top,conf,small:"Letter "+top+" | confidence "+pct+"%"};
 }
 
-// ---------- prediction ----------
-function predict(feature){
-  const ready = LETTERS.filter(l => data[l].length >= MIN_SAMPLES);
-  if (ready.length < 2) return { letter: null, conf: 0, small: "Record " + MIN_SAMPLES + "+ examples of at least 2 letters first" };
-  const best = {};
-  for (const l of ready) best[l] = Math.min(...data[l].map(s => distance(feature, s)));
-  const tau = 0.05;
-  let sum = 0; const score = {};
-  for (const l of ready) { score[l] = Math.exp(-best[l] / tau); sum += score[l]; }
-  let top = ready[0];
-  for (const l of ready) if (score[l] > score[top]) top = l;
-  const conf = score[top] / sum;
-  const pct = Math.round(conf * 100);
-  if (best[top] > MAX_DISTANCE || conf < MIN_CONFIDENCE)
-    return { letter: null, conf, small: "Closest: " + top + " (" + pct + "%), too uncertain" };
-  return { letter: top, conf, small: "Letter " + top + " | confidence " + pct + "%" };
-}
-
-// ---------- camera + tracker ----------
-async function loadModel(){
+// ---------- camera + trackers ----------
+async function loadHand(){
+  if(landmarker) return true;
   setStatus("Loading hand tracker (a few MB)...");
-  const fileset = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-  landmarker = await HandLandmarker.createFromOptions(fileset, {
-    baseOptions: {
-      modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-      delegate: "GPU"
-    },
-    runningMode: "VIDEO", numHands: 1
-  });
+  try{
+    const fs=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    landmarker=await HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",delegate:"GPU"},runningMode:"VIDEO",numHands:1});
+    return true;
+  }catch(e){ setStatus("Hand tracker failed: "+e.message); return false; }
 }
 async function startCamera(){
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
-  });
-  video.srcObject = stream;
-  await video.play();
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
+  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}},audio:false});
+  video.srcObject=s; await video.play();
+  canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+  small.width=SW; small.height=Math.round(SW*video.videoHeight/video.videoWidth);
 }
-
-// map a normalized point to canvas pixels (video is shown with object-fit: cover)
-function mapPt(x, y){
-  const W = canvas.width, H = canvas.height;
-  const bw = canvas.clientWidth, bh = canvas.clientHeight;
-  const s = Math.max(bw / W, bh / H);
-  const offX = (bw - W * s) / 2, offY = (bh - H * s) / 2;
-  const px = (x * W * s + offX) / bw * W;
-  const py = (y * H * s + offY) / bh * H;
-  return [px, py];
+function mapPt(x,y){
+  const W=canvas.width,H=canvas.height,bw=canvas.clientWidth,bh=canvas.clientHeight;
+  const s=Math.max(bw/W,bh/H), ox=(bw-W*s)/2, oy=(bh-H*s)/2;
+  return [(x*W*s+ox)/bw*W,(y*H*s+oy)/bh*H];
 }
-
-function drawTrail(){
-  ctx.save();
-  ctx.strokeStyle = "#ffb347"; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.shadowColor = "#ff6a3d"; ctx.shadowBlur = 18;
-  ctx.beginPath();
-  let down = false;
-  for (const p of trail) {
-    if (p === null) { down = false; continue; }
-    const [x, y] = mapPt(p.x, p.y);
-    if (!down) { ctx.moveTo(x, y); down = true; } else ctx.lineTo(x, y);
+function findDot(){
+  if(!target) return null;
+  sctx.drawImage(video,0,0,small.width,small.height);
+  const img=sctx.getImageData(0,0,small.width,small.height).data;
+  const [th,ts,tv]=rgb2hsv(target.r,target.g,target.b);
+  const minS=Math.max(.35,ts*.6), minV=Math.max(.25,tv*.5);
+  let sx=0,sy=0,n=0;
+  for(let y=0;y<small.height;y++) for(let x=0;x<small.width;x++){
+    const i=(y*small.width+x)*4, [h,s,v]=rgb2hsv(img[i],img[i+1],img[i+2]);
+    let dh=Math.abs(h-th); if(dh>180) dh=360-dh;
+    if(dh<=14&&s>=minS&&v>=minV){sx+=x;sy+=y;n++}
   }
-  ctx.stroke();
-  ctx.restore();
+  if(n<4) return null;
+  return {x:sx/n/small.width,y:sy/n/small.height};
 }
-
-function draw(result){
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  if (!result.landmarks || result.landmarks.length === 0) {
-    smoothed = null;
-    if (recording && trail.length && trail[trail.length-1] !== null) trail.push(null);
-    drawTrail();
-    if (recording) { setStatus("Writing... but no hand detected"); setLive(true, "NO HAND"); }
-    return;
+stage.addEventListener("click",e=>{
+  if(track!=="dot"||!video.videoWidth) return;
+  const r=stage.getBoundingClientRect(), bw=r.width, bh=r.height, W=video.videoWidth, H=video.videoHeight;
+  const s=Math.max(bw/W,bh/H), ox=(bw-W*s)/2, oy=(bh-H*s)/2;
+  const nx=((e.clientX-r.left-ox)/s)/W, ny=((e.clientY-r.top-oy)/s)/H;
+  if(nx<0||nx>1||ny<0||ny>1) return;
+  sctx.drawImage(video,0,0,small.width,small.height);
+  const cx=Math.round(nx*small.width), cy=Math.round(ny*small.height);
+  let R=0,G=0,B=0,n=0;
+  for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){
+    const x=cx+dx,y=cy+dy; if(x<0||y<0||x>=small.width||y>=small.height) continue;
+    const p=sctx.getImageData(x,y,1,1).data; R+=p[0];G+=p[1];B+=p[2];n++;
   }
-  const pts = result.landmarks[0];
-  const tip = pts[8];
-  if (!smoothed) smoothed = { x: tip.x, y: tip.y };
-  else { smoothed.x += (tip.x - smoothed.x) * 0.4; smoothed.y += (tip.y - smoothed.y) * 0.4; }
-
-  if (recording) {
-    const prev = trail.length ? trail[trail.length-1] : null;
-    if (!prev || Math.hypot(smoothed.x-prev.x, smoothed.y-prev.y) > 0.003)
-      trail.push({ x: smoothed.x, y: smoothed.y });
-  }
-  drawTrail();
-
-  ctx.save();
-  ctx.strokeStyle = "rgba(120,210,255,.75)"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
-  for (const c of HandLandmarker.HAND_CONNECTIONS) {
-    const [ax, ay] = mapPt(pts[c.start].x, pts[c.start].y);
-    const [bx, by] = mapPt(pts[c.end].x, pts[c.end].y);
-    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
-  }
-  ctx.fillStyle = "rgba(255,255,255,.9)";
-  for (const p of pts) { const [x, y] = mapPt(p.x, p.y); ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI*2); ctx.fill(); }
-  const [tx, ty] = mapPt(smoothed.x, smoothed.y);
-  ctx.shadowColor = "#2dffb3"; ctx.shadowBlur = 20; ctx.fillStyle = "#2dffb3";
-  ctx.beginPath(); ctx.arc(tx, ty, 9, 0, Math.PI*2); ctx.fill();
-  ctx.restore();
-
-  if (recording) { setStatus("Writing... points: " + trail.filter(p => p !== null).length); setLive(true, "REC"); }
-}
-
-function loop(){
-  if (video.currentTime !== lastTime) {
-    lastTime = video.currentTime;
-    draw(landmarker.detectForVideo(video, performance.now()));
-  }
-  requestAnimationFrame(loop);
-}
-
-// ---------- buttons ----------
-function showWord(small){ setCaption(word === "" ? "..." : word.replace(/ /g, "&nbsp;"), small, 0); }
-
-$("seg").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  mode = b.dataset.mode;
-  for (const x of $("seg").children) x.classList.toggle("active", x === b);
-  wordRow.style.display = mode === "word" ? "block" : "none";
-  chipsEl.style.display = mode === "collect" ? "grid" : "none";
-  if (mode === "word") showWord("Write one letter at a time");
-  else if (mode === "letter") setCaption("Ready", "Write a letter to predict it", 0);
-  else setCaption("Collect", "Pick a letter, then record examples", 0);
+  if(!n) return;
+  target={r:R/n,g:G/n,b:B/n};
+  const sat=rgb2hsv(target.r,target.g,target.b)[1];
+  try{localStorage.setItem("aywon_color",JSON.stringify(target))}catch(err){}
+  setHint("");
+  setStatus(sat<.35?"Colour saved, but it looks dull. A brighter sticker tracks better.":"Pen dot colour saved. Move the pen and watch the green ring.");
 });
 
-recBtn.addEventListener("click", () => {
-  if (!recording) {
-    trail = []; smoothed = null; recording = true;
-    recBtn.textContent = "Stop writing"; recBtn.classList.add("on");
-    setStatus("Write the letter now...");
-    setLive(true, "REC");
-    return;
-  }
-  recording = false;
-  recBtn.textContent = "Start writing"; recBtn.classList.remove("on");
-  setLive(false, "STANDBY");
-
-  const feature = toFeature();
-  if (!feature) {
-    setStatus("Not enough movement recorded. Try again, bigger and slower.");
-    setCaption("Unable to predict", "Not enough movement", 0);
-    return;
-  }
-  if (mode === "collect") {
-    const l = selLetter;
-    data[l].push(feature);
-    saveData(); showCounts();
-    setStatus("Saved example " + data[l].length + " for " + l);
-    setCaption(l, "Example saved (" + data[l].length + ")", 0);
-  } else if (mode === "letter") {
-    const r = predict(feature);
-    setCaption(r.letter || "Unable to predict", r.small, r.letter ? r.conf : 0);
-    setStatus("Prediction done");
-  } else {
-    const r = predict(feature);
-    if (r.letter) { word += r.letter; showWord(r.small); $("barFill").style.width = Math.round(r.conf*100) + "%"; }
-    else showWord("Unable to predict that letter. " + r.small);
+// ---------- recording ----------
+function startRec(auto){
+  trail=[]; recording=true; autoStarted=auto; lastMove=performance.now();
+  recBtn.textContent="Stop writing"; recBtn.classList.add("on");
+  setLive(true,auto?"AUTO REC":"REC"); setStatus("Writing...");
+}
+function finishRec(){
+  recording=false; autoStarted=false; cooldownUntil=performance.now()+800;
+  recBtn.textContent="Start writing"; recBtn.classList.remove("on");
+  setLive(false,autoOn?"AUTO READY":"STANDBY");
+  const f=toFeature();
+  if(!f){ setStatus("Not enough movement. Try bigger and slower."); setCaption("Unable to predict","Not enough movement",0); return; }
+  if(mode==="collect"){
+    data[selLetter].push(f); lastSaved=selLetter; saveData(); showCounts();
+    setStatus("Saved example "+data[selLetter].length+" for "+selLetter+". Wrong? Tap Undo.");
+    setCaption(selLetter,"Example saved ("+data[selLetter].length+")",0);
+  }else if(mode==="letter"){
+    const r=predict(f); setCaption(r.letter||"Unable to predict",r.small,r.letter?r.conf:0); setStatus("Prediction done");
+  }else{
+    const r=predict(f);
+    if(r.letter){ word+=r.letter; setCaption(wd(),r.small,r.conf); }
+    else setCaption(wd(),"Unable to predict that letter. "+r.small,0);
     setStatus("Next letter, or tap Space / New word");
   }
-});
+}
 
-clearBtn.addEventListener("click", () => { trail = []; });
-$("backBtn").addEventListener("click", () => { word = word.slice(0, -1); showWord("Removed last letter"); });
-$("spaceBtn").addEventListener("click", () => { word += " "; showWord("Space added"); });
-$("newWordBtn").addEventListener("click", () => { word = ""; showWord("New word"); });
-
-wipeBtn.addEventListener("click", () => {
-  if (wipeBtn.dataset.sure === "1") {
-    for (const l of LETTERS) data[l] = [];
-    saveData(); showCounts();
-    wipeBtn.textContent = "Delete all saved examples"; wipeBtn.dataset.sure = "0";
-    setStatus("All examples deleted");
-  } else {
-    wipeBtn.textContent = "Tap again to confirm delete"; wipeBtn.dataset.sure = "1";
-    setTimeout(() => { wipeBtn.textContent = "Delete all saved examples"; wipeBtn.dataset.sure = "0"; }, 4000);
+// ---------- per-frame ----------
+function handlePos(pos){
+  const now=performance.now();
+  if(!pos){
+    smoothed=null; lastPos=null;
+    if(recording&&trail.length&&trail[trail.length-1]!==null) trail.push(null);
+    if(recording&&autoStarted&&now-lastMove>AUTO_PAUSE_MS) finishRec();
+    return;
   }
-});
+  if(!smoothed) smoothed={x:pos.x,y:pos.y};
+  else{ smoothed.x+=(pos.x-smoothed.x)*.4; smoothed.y+=(pos.y-smoothed.y)*.4; }
+  if(autoOn&&!recording&&now>cooldownUntil&&lastPos&&Math.hypot(smoothed.x-lastPos.x,smoothed.y-lastPos.y)>.012) startRec(true);
+  lastPos={x:smoothed.x,y:smoothed.y};
+  if(recording){
+    const prev=trail.length?trail[trail.length-1]:null;
+    if(!prev||Math.hypot(smoothed.x-prev.x,smoothed.y-prev.y)>.004){ trail.push({x:smoothed.x,y:smoothed.y}); lastMove=now; }
+    if(autoStarted&&now-lastMove>AUTO_PAUSE_MS) finishRec();
+  }
+}
+function drawTrail(){
+  ctx.save(); ctx.strokeStyle="#ffb347"; ctx.lineWidth=7; ctx.lineCap="round"; ctx.lineJoin="round";
+  ctx.shadowColor="#ff6a3d"; ctx.shadowBlur=18; ctx.beginPath();
+  let down=false;
+  for(const p of trail){
+    if(p===null){down=false;continue}
+    const [x,y]=mapPt(p.x,p.y); if(!down){ctx.moveTo(x,y);down=true}else ctx.lineTo(x,y);
+  }
+  ctx.stroke(); ctx.restore();
+}
+function frame(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let pos=null, hand=null;
+  if(track==="hand"&&landmarker){
+    const res=landmarker.detectForVideo(video,performance.now());
+    if(res.landmarks&&res.landmarks[0]){ hand=res.landmarks[0]; pos={x:hand[8].x,y:hand[8].y}; }
+  }else if(track==="dot"){
+    if(!target) setHint("Stick a bright dot on your pen, then TAP the dot on the video."); else pos=findDot();
+  }
+  handlePos(pos); drawTrail();
+  if(hand){
+    ctx.save(); ctx.strokeStyle="rgba(120,210,255,.75)"; ctx.lineWidth=2.5;
+    for(const c of HandLandmarker.HAND_CONNECTIONS){
+      const [ax,ay]=mapPt(hand[c.start].x,hand[c.start].y), [bx,by]=mapPt(hand[c.end].x,hand[c.end].y);
+      ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(smoothed){
+    const [tx,ty]=mapPt(smoothed.x,smoothed.y);
+    ctx.save(); ctx.shadowColor="#2dffb3"; ctx.shadowBlur=20; ctx.strokeStyle="#2dffb3"; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.arc(tx,ty,14,0,7); ctx.stroke(); ctx.restore();
+  }
+  if(recording) setStatus((autoStarted?"Auto writing":"Writing")+"... points: "+trail.filter(p=>p!==null).length);
+  else if(!pos&&track==="dot"&&target) setLive(false,"NO DOT");
+  else setLive(false,autoOn?"AUTO READY":"STANDBY");
+}
+function loop(){ if(video.currentTime!==lastTime){lastTime=video.currentTime;frame()} requestAnimationFrame(loop); }
 
-startBtn.addEventListener("click", async () => {
-  startBtn.disabled = true;
-  try {
-    loadData();
-    await loadModel();
-    setStatus("Starting camera... please tap Allow");
+// ---------- buttons ----------
+$("trackSeg").onclick=async e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const t=b.dataset.track;
+  if(t==="hand"&&!(await loadHand())) return;
+  track=t; smoothed=null; lastPos=null;
+  for(const x of $("trackSeg").children) x.classList.toggle("active",x===b);
+  if(t==="hand") setHint("");
+  setStatus(t==="dot"?"Pen dot tracking":"Hand tracking");
+};
+$("seg").onclick=e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  mode=b.dataset.mode;
+  for(const x of $("seg").children) x.classList.toggle("active",x===b);
+  $("wordRow").style.display=mode==="word"?"block":"none";
+  chipsEl.style.display=mode==="collect"?"grid":"none";
+  if(mode==="word") setCaption(wd(),"Write one letter at a time",0);
+  else if(mode==="letter") setCaption("Ready","Write a letter to predict it",0);
+  else setCaption("Collect","Pick a letter, then record examples",0);
+};
+recBtn.onclick=()=>{ if(!recording) startRec(false); else finishRec(); };
+autoBtn.onclick=()=>{
+  autoOn=!autoOn; autoBtn.textContent="Auto: "+(autoOn?"ON":"OFF"); autoBtn.classList.toggle("on",autoOn);
+  setStatus(autoOn?"Auto on: just write. A 1 second pause ends the letter.":"Auto off");
+};
+$("clearBtn").onclick=()=>{trail=[]};
+$("undoBtn").onclick=()=>{
+  if(lastSaved&&data[lastSaved].length){ data[lastSaved].pop(); saveData(); showCounts(); setStatus("Removed last example of "+lastSaved); }
+  else setStatus("Nothing to undo");
+};
+$("backBtn").onclick=()=>{ word=word.slice(0,-1); setCaption(wd(),"Removed last letter",0); };
+$("spaceBtn").onclick=()=>{ word+=" "; setCaption(wd(),"Space added",0); };
+$("newWordBtn").onclick=()=>{ word=""; setCaption("...","New word",0); };
+$("exportBtn").onclick=async()=>{
+  try{ await navigator.clipboard.writeText(JSON.stringify(data)); setStatus("Copied. Paste into a notes app as a backup."); }
+  catch(e){ setStatus("Could not copy: "+e.message); }
+};
+$("importBtn").onclick=()=>{
+  const t=prompt("Paste your exported AYWON data here:"); if(!t) return;
+  try{ const d=JSON.parse(t); for(const l of LETTERS) if(Array.isArray(d[l])) data[l]=d[l]; saveData(); showCounts(); setStatus("Imported."); }
+  catch(e){ setStatus("That data is not valid."); }
+};
+wipeBtn.onclick=()=>{
+  if(wipeBtn.dataset.sure==="1"){
+    for(const l of LETTERS) data[l]=[]; saveData(); showCounts();
+    wipeBtn.textContent="Delete all examples"; wipeBtn.dataset.sure="0"; setStatus("All examples deleted");
+  }else{
+    wipeBtn.textContent="Tap again to confirm"; wipeBtn.dataset.sure="1";
+    setTimeout(()=>{wipeBtn.textContent="Delete all examples";wipeBtn.dataset.sure="0"},4000);
+  }
+};
+$("startBtn").onclick=async()=>{
+  $("startBtn").disabled=true;
+  try{
+    loadData(); setStatus("Starting camera... please tap Allow");
     await startCamera();
-    startBtn.style.display = "none";
-    controls.style.display = "block";
-    buildChips();
-    setLive(false, "STANDBY");
-    setCaption("Ready", "Pick a letter, then tap Start writing", 0);
-    setStatus("Ready.");
+    $("startBtn").style.display="none"; $("controls").style.display="block";
+    buildChips(); setLive(false,"STANDBY");
+    setCaption("Ready","Pick a letter, then tap Start writing",0);
+    setStatus("Ready. Stick a bright dot on your pen and tap it on the video.");
     loop();
-  } catch (e) {
-    setStatus("Error: " + e.message);
-    startBtn.disabled = false;
-  }
-});
+  }catch(e){ setStatus("Error: "+e.message); $("startBtn").disabled=false; }
+};
 </script>
 </body>
 </html>
