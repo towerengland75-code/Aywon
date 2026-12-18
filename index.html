@@ -11,9 +11,12 @@
   .warn{font-size:12px;color:#f5b942;padding:6px 16px}
   #stage{position:relative;width:100%;max-width:480px;aspect-ratio:3/4;margin:8px auto;background:#000;border-radius:14px;overflow:hidden}
   video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-  button{background:#4f8cff;color:#fff;border:0;border-radius:24px;padding:14px 32px;font-size:17px;margin:8px}
+  button{background:#4f8cff;color:#fff;border:0;border-radius:24px;padding:14px 26px;font-size:16px;margin:6px}
   button:disabled{background:#444}
+  #recBtn.on{background:#e5484d}
+  #clearBtn{background:#3a3f4b}
   #status{font-size:15px;min-height:22px;margin:6px}
+  #controls{display:none}
 </style>
 </head>
 <body>
@@ -28,6 +31,10 @@
 
   <div id="status">Tap Start camera</div>
   <button id="startBtn">Start camera</button>
+  <div id="controls">
+    <button id="recBtn">Start trail</button>
+    <button id="clearBtn">Clear</button>
+  </div>
 
 <script type="module">
 import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
@@ -37,9 +44,14 @@ const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 const statusEl = document.getElementById("status");
 const startBtn = document.getElementById("startBtn");
+const recBtn = document.getElementById("recBtn");
+const clearBtn = document.getElementById("clearBtn");
+const controls = document.getElementById("controls");
 
 let landmarker = null;
 let lastTime = -1;
+let recording = false;
+let trail = [];   // list of points {x, y, t}; null means "hand was lost, break the line"
 
 function setStatus(t){ statusEl.textContent = t; }
 
@@ -69,14 +81,41 @@ async function startCamera(){
   canvas.height = video.videoHeight;
 }
 
+function drawTrail(){
+  const w = canvas.width, h = canvas.height;
+  ctx.strokeStyle = "#ffb020";
+  ctx.lineWidth = 6;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  let penDown = false;
+  for (const p of trail) {
+    if (p === null) { penDown = false; continue; }
+    if (!penDown) { ctx.moveTo(p.x * w, p.y * h); penDown = true; }
+    else { ctx.lineTo(p.x * w, p.y * h); }
+  }
+  ctx.stroke();
+}
+
 function draw(result){
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const w = canvas.width, h = canvas.height;
+
   if (!result.landmarks || result.landmarks.length === 0) {
-    setStatus("No hand detected");
+    if (recording && trail.length && trail[trail.length - 1] !== null) trail.push(null);
+    drawTrail();
+    setStatus(recording ? "Recording... but no hand detected" : "No hand detected");
     return;
   }
+
   const pts = result.landmarks[0];
-  const w = canvas.width, h = canvas.height;
+  const tip = pts[8]; // index fingertip
+
+  if (recording) {
+    trail.push({ x: tip.x, y: tip.y, t: performance.now() });
+  }
+
+  drawTrail();
 
   ctx.strokeStyle = "#4f8cff";
   ctx.lineWidth = 3;
@@ -93,13 +132,13 @@ function draw(result){
     ctx.arc(p.x * w, p.y * h, 4, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Index fingertip (point number 8) in green
   ctx.fillStyle = "#3dff8b";
   ctx.beginPath();
-  ctx.arc(pts[8].x * w, pts[8].y * h, 9, 0, Math.PI * 2);
+  ctx.arc(tip.x * w, tip.y * h, 9, 0, Math.PI * 2);
   ctx.fill();
 
-  setStatus("Hand detected. Index fingertip: x=" + pts[8].x.toFixed(2) + " y=" + pts[8].y.toFixed(2));
+  const count = trail.filter(p => p !== null).length;
+  setStatus(recording ? "Recording trail: " + count + " points" : "Hand detected. Trail points: " + count);
 }
 
 function loop(){
@@ -111,6 +150,15 @@ function loop(){
   requestAnimationFrame(loop);
 }
 
+recBtn.addEventListener("click", () => {
+  recording = !recording;
+  recBtn.textContent = recording ? "Stop trail" : "Start trail";
+  recBtn.classList.toggle("on", recording);
+  if (!recording && trail.length && trail[trail.length - 1] !== null) trail.push(null);
+});
+
+clearBtn.addEventListener("click", () => { trail = []; });
+
 startBtn.addEventListener("click", async () => {
   startBtn.disabled = true;
   try {
@@ -118,6 +166,7 @@ startBtn.addEventListener("click", async () => {
     setStatus("Starting camera... please tap Allow");
     await startCamera();
     startBtn.style.display = "none";
+    controls.style.display = "block";
     loop();
   } catch (e) {
     setStatus("Error: " + e.message);
