@@ -1,4 +1,5 @@
 #AYWON Solution
+![AYWON Solution Preview](aywon-preview.png)
 
 Experimental Hand-Motion Analysis & Handwriting Recognition
 
