@@ -1,68 +1,89 @@
-# Aywon
-AYWON Solution
+#AYWON Solution
 
 Experimental Hand-Motion Analysis & Handwriting Recognition
 
 An experimental computer-vision project by Aayush Rangotha.
 
-AYWON Solution explores whether hand movements captured through a camera can be used to identify handwritten letters through computer vision and user-trained pattern recognition.
+<p align="center">
+  <a href="https://towerengland75-code.github.io/Aywon/">
+    <strong>🚀 OPEN LIVE DEMO</strong>
+  </a>
+</p>AYWON explores whether hand movements captured through a camera can be used to identify handwritten letters through computer vision and user-trained pattern recognition.
 
-Overview
+Live Project
 
-AYWON is an interactive browser-based experiment that uses hand tracking and motion data to explore the relationship between physical gestures and letter recognition.
-
-Rather than relying on a pre-trained handwriting recognition model, the project allows users to collect their own motion examples and uses those examples to make predictions.
+"Launch AYWON Solution" (https://towerengland75-code.github.io/Aywon/)
 
 Key Features
 
-- Real-time Hand Tracking: Uses MediaPipe hand landmark detection.
-- Pen-Dot Tracking: Experimental tracking of a coloured point.
-- Custom Training: Collect examples for individual letters from A to Z.
-- Letter Prediction: Compares motion patterns against stored training examples.
-- Word Mode: Experiments with combining predicted letters into words.
-- Local Data Storage: Saves collected examples in browser storage.
-- Import & Export: Allows users to manage training datasets.
-- Interactive Interface: Includes animated branding, camera controls and prediction feedback.
+- Real-time hand tracking using MediaPipe.
+- Experimental coloured pen-dot tracking.
+- Custom training for letters A–Z.
+- Motion-pattern-based letter prediction.
+- Experimental word composition.
+- Local browser storage for training examples.
+- Import and export of training datasets.
+- Interactive camera interface.
 
 How It Works
 
 1. The browser accesses the camera with user permission.
 2. MediaPipe detects hand landmarks.
-3. The application tracks movement and records motion coordinates.
-4. Recorded paths are resampled and normalized.
-5. A distance-based matching algorithm compares the input against stored examples.
-6. The closest matching letter is presented when the prediction meets the confidence thresholds.
+3. The application records movement coordinates.
+4. Motion paths are resampled and normalized.
+5. A distance-based algorithm compares input against saved examples.
+6. A predicted letter is displayed when confidence thresholds are met.
 
 Technology Stack
 
 - HTML5
 - CSS3
-- JavaScript (ES Modules)
+- JavaScript ES Modules
 - MediaPipe Tasks Vision
-- HTML Canvas API
+- Canvas API
 - Browser Local Storage
 - Web Camera API
 
 Engineering Concepts
 
-AYWON explores several practical engineering concepts:
-
 - Computer vision
-- Human-computer interaction
 - Motion tracking
 - Coordinate normalization
 - Pattern recognition
 - Distance-based classification
-- Dataset collection and evaluation
+- Human-computer interaction
+- Dataset collection
 
 Current Limitations
 
-- Predictions depend on the quality and quantity of user-collected examples.
-- The system requires training examples for multiple letters.
-- Similar movement patterns can produce incorrect predictions.
-- It is an experimental prototype, not a reliable general-purpose handwriting recognition system.
-- Camera performance and lighting can affect tracking quality.
+- Predictions depend on user-collected training examples.
+- Multiple letters must be trained before meaningful classification.
+- Similar movement patterns can cause incorrect predictions.
+- Camera conditions can affect tracking.
+- This is an experimental prototype, not a general-purpose handwriting recognition system.
 
+Future Development
+
+- Improve classification accuracy.
+- Explore machine-learning-based recognition.
+- Build larger training datasets.
+- Introduce accuracy evaluation and testing.
+- Improve tracking under different lighting conditions.
+
+Project Information
+
+Detail| Information
+Project| AYWON Solution
+Creator| Aayush Rangotha
+Category| Experimental Computer Vision
+Status| Prototype
+Deployment| GitHub Pages
+
+---
+
+Can physical hand movements become a language that computers can learn to interpret?
+
+Built by Aayush Rangotha.
 Future Development
 
 - Improve classification accuracy.
