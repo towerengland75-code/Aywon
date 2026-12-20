@@ -103,3 +103,38 @@ Status: Prototype
 ---
 
 Built to explore an idea: Can physical hand movements become a language that computers can learn to interpret?
+
+
+
+
+System Architecture
+
+       CAMERA INPUT
+            |
+            v
+     MEDIAPIPE TRACKING
+            |
+            v
+     MOTION COORDINATES
+            |
+            v
+      DATA PROCESSING
+   (Resampling & Normalization)
+            |
+            v
+     FEATURE COMPARISON
+            |
+            v
+     LETTER PREDICTION
+            |
+            v
+      USER FEEDBACK
+
+  TRAINING EXAMPLES
+          |
+          v
+    LOCAL STORAGE
+          |
+          +----> FEATURE COMPARISON
+
+AYWON follows a modular processing pipeline that converts tracked hand movements into normalized motion patterns and compares them with user-collected training examples.
